@@ -9,6 +9,7 @@ use App\Models\Product;
 use App\Services\CategoryService;
 use App\Services\MediaUsageRegistry;
 use App\Services\MenuService;
+use App\Services\Shipping\MultiVolumeShippingPackagePreparer;
 use App\Services\Shipping\SingleUnitShippingPackagePreparer;
 use App\Services\StorefrontBrandingService;
 use App\Services\ThemeService;
@@ -32,7 +33,7 @@ class AppServiceProvider extends ServiceProvider
         // bind comum, cada resolução criaria um registro vazio e a proteção
         // contra exclusão de mídia em uso passaria a não bloquear nada.
         $this->app->singleton(MediaUsageRegistry::class);
-        $this->app->bind(ShippingPackagePreparer::class, SingleUnitShippingPackagePreparer::class);
+        $this->app->bind(ShippingPackagePreparer::class, MultiVolumeShippingPackagePreparer::class);
     }
 
     /**

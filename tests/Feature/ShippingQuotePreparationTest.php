@@ -82,19 +82,25 @@ class ShippingQuotePreparationTest extends TestCase
         $this->assertCount(1, $mixed->request->packages);
     }
 
-    public function test_current_package_policy_reports_multiple_items_as_unavailable(): void
+    public function test_multiple_physical_products_and_multiple_units_are_now_supported(): void
     {
         $first = $this->physicalProduct('Livro A');
         $second = $this->physicalProduct('Livro B');
         $this->configureProvider();
         $service = app(ShippingQuotePreparationService::class);
 
-        $this->assertSame('multiple_physical_products_not_supported', $service->prepare([
-            ['product_id' => $first->id, 'quantity' => 1], ['product_id' => $second->id, 'quantity' => 1],
-        ], '12345678')->reasonCode);
-        $this->assertSame('multiple_units_not_supported', $service->prepare([
-            ['product_id' => $first->id, 'quantity' => 2],
-        ], '12345678')->reasonCode);
+        $twoProducts = $service->prepare([
+            ['product_id' => $first->id, 'quantity' => 1],
+            ['product_id' => $second->id, 'quantity' => 1],
+        ], '12345678');
+        $this->assertSame(ShippingQuotePreparationStatus::Ready, $twoProducts->status);
+        $this->assertCount(2, $twoProducts->request->packages);
+
+        $multipleUnits = $service->prepare([
+            ['product_id' => $first->id, 'quantity' => 3],
+        ], '12345678');
+        $this->assertSame(ShippingQuotePreparationStatus::Ready, $multipleUnits->status);
+        $this->assertCount(3, $multipleUnits->request->packages);
     }
 
     public function test_invalid_quantities_empty_items_and_destination_are_rejected(): void
