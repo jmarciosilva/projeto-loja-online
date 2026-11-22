@@ -29,13 +29,29 @@
 - **Catálogo E02–E02.3:** implementação entregue em 2026-11-02 como parte
   parcial da Fase 4. Inclui categorias, produtos, precificação, promoções,
   editor rico sanitizado, galeria de até seis imagens e responsividade.
-  Checkout, pedidos e pagamentos seguem pendentes.
+  Pedidos e pagamentos seguem pendentes.
 - **E05 — Catálogo comercial e controle de estoque:** implementação local em
   andamento, aguardando revisão. As duas migrations foram aplicadas somente no
   banco local após backup; nenhum saldo foi atribuído a produtos existentes.
   O teste de saída concorrente depende de MySQL de testes isolado e permanece
-  pendente nesta validação. Não há carrinho, pedidos, reservas ou pagamentos
-  nesta etapa.
+  pendente nesta validação. Não há pedidos, reservas de estoque para venda ou
+  pagamentos nesta etapa.
+- **GC-01 — Carrinho de compras (Guest Checkout):** implementado em 2026-11-03
+  (commit `2fe74c1`). Carrinho de visitante na sessão sem autenticação. Inclui
+  `CartService`, componentes Livewire (`AddToCartButton`, `CartCounter`,
+  `CartPage`), página `/carrinho` e suíte de testes (612 linhas). Revalidação
+  de preço e estoque no servidor a cada leitura. Aguardando `git pull` para
+  aplicar localmente.
+- **GC-01 parcial — Checkout: identificação e endereço:** implementado em
+  2026-11-03 (commit `7535d2e`). `BuyerForm` (Livewire), `CheckoutSession`,
+  `CheckoutController`, rota `/finalizar-compra` e suíte de testes (299
+  linhas). Sem pedido, frete ou pagamento nesta etapa. Aguardando `git pull`.
+- **Decisão comercial — Guest Checkout:** A UAU NetShopping **não exigirá
+  cadastro ou login para comprar**. Ver
+  [DECISAO_GUEST_CHECKOUT.md](./docs/DECISAO_GUEST_CHECKOUT.md). Essa decisão
+  substitui o requisito de autenticação obrigatória no checkout previsto na
+  Fase 5 original. A Fase 3 (área de cliente) permanece planejada como
+  funcionalidade opcional pós-venda.
 - **Logística L01.1:** configurações administrativas de Frenet e Melhor Envio
   concluídas; não há adaptadores nem conexão validada.
 - **Logística L01.2:** perfis logísticos e preparação local de cotação
@@ -45,9 +61,10 @@
   [LOGISTICA_L01.2.md](./docs/LOGISTICA_L01.2.md).
 - **Fase 1:** ✅ Concluída em 2026-09-04
 - **Data de Início:** 2026-09-04
-- **Data Estimada de MVP Completo:** 2026-09-30
-- **Data Estimada de v1.0 Production:** 2026-10-30
-- **Progresso Geral:** percentual ainda não recalculado após as entregas recentes.
+- **Data Estimada de MVP Comercial (primeira venda):** 2026-12-13 (estimativa
+  baseada em GC-01 a GC-05 completos, ~3 semanas a partir de 2026-11-22)
+- **Data Estimada de v1.0 Production:** a definir após MVP comercial validado
+- **Progresso Geral:** percentual não recalculado; prioridade é a trilha GC.
 
 > **Como ler este arquivo:** um item só é marcado `[x]` depois de existir no
 > repositório e ter sido executado com sucesso. Itens `[ ]` são planejamento —
@@ -6049,90 +6066,76 @@ recursos permanecem planejados e dependem das etapas de acesso e estoque.
 
 ---
 
-### Fase 5 — Carrinho e Checkout ⏳ PLANEJADO
+### Fase 5 — Carrinho e Checkout ⏳ Parcialmente implementada
 
-**Status:** ⏳ **Planejado**  
-**Duração Estimada:** Semana 4 (2026-10-01 → 2026-10-08)  
-**Responsável:** TBD  
+> ⚠️ **Decisão arquitetural substituída em 2026-11-22.**
+> O requisito original de autenticação obrigatória no checkout (`GET /checkout
+> (autenticação obrigatória, redirecionar se not logged)`) e os modelos Cart /
+> CartItem com tabela própria foram **substituídos pela decisão de Guest
+> Checkout**. Ver [DECISAO_GUEST_CHECKOUT.md](./docs/DECISAO_GUEST_CHECKOUT.md).
+>
+> O carrinho é implementado na sessão HTTP (sem tabela de banco). Visitantes
+> compram sem cadastro. Os entregáveis abaixo refletem o estado atual e o plano
+> revisado. O desenvolvimento da Fase 5 prossegue como trilha GC (ver seção
+> "Trilha Comercial Guest Checkout" abaixo).
 
-#### Entregáveis
-- [ ] **Model Cart**
-  - [ ] Migration (id, user_id, session_id, created_at, updated_at)
-  - [ ] hasMany CartItem
-  - [ ] Sincronizar sessão/login (ao fazer login, copiar carrinho da sessão para usuário)
+**Status:** ⏳ **Parcialmente implementada** (GC-01 parcial concluído no remoto)
+**Responsável:** TBD
 
-- [ ] **Model CartItem**
-  - [ ] Migration (id, cart_id, product_id, quantity, created_at)
-  - [ ] Validação de estoque
-  - [ ] Não permitir quantity > estoque disponível
+#### Entregáveis — estado revisado
 
-- [ ] **CartService** (lógica complexa)
-  - [ ] addItem(productId, quantity)
-  - [ ] removeItem(cartItemId)
-  - [ ] updateQuantity(cartItemId, newQuantity)
-  - [ ] clear()
-  - [ ] getTotal() retorna subtotal
-  - [ ] getTaxAmount() retorna imposto (futura integração)
-  - [ ] getShippingCost() retorna frete (futura integração)
+- ~~Model Cart / CartItem (tabelas de banco)~~ — **substituído por sessão**
+- ~~Sincronizar sessão/login~~ — **não aplicável no Guest Checkout**
 
-- [ ] **Componente Livewire CartSummary**
-  - [ ] Exibir resumo no header
-  - [ ] Quantidade de itens
-  - [ ] Total em R$
-  - [ ] Link para /carrinho
+- [x] **CartService** — `app/Services/CartService.php` (commit `2fe74c1`)
+  - [x] `add(productId, quantity)` com validação de estoque
+  - [x] `remove(productId)`
+  - [x] `setQuantity(productId, quantity)`
+  - [x] `clear()`
+  - [x] `subtotal()` calculado no servidor
+  - [x] `lines()` com revalidação de preço e disponibilidade
+  - [x] `readyForCheckout()` — bloqueia se houver item indisponível
+  - [x] Limite de 10 unidades por produto
 
-- [ ] **Página de Visualização do Carrinho**
-  - [ ] GET /carrinho
-  - [ ] Listar todos os itens com imagem, nome, preço
-  - [ ] Componente CartManager (Livewire)
-    - [ ] Aumentar/diminuir quantidade (AJAX)
-    - [ ] Remover item (AJAX com confirmação)
-  - [ ] Subtotal, impostos (estimado), frete (estimado), total
-  - [ ] Botões: "Continuar Comprando", "Ir para Checkout"
+- [x] **Contador no cabeçalho** — `CartCounter` Livewire (commit `2fe74c1`)
 
-- [ ] **Página de Checkout**
-  - [ ] GET /checkout (autenticação obrigatória, redirecionar se not logged)
-  - [ ] Componente CheckoutForm (Livewire)
-    - [ ] Dados de fatura (nome, email, phone, CPF)
-    - [ ] Endereço de entrega (CEP, rua, número, complemento, cidade, estado)
-    - [ ] Método de entrega (opções: correios, moto-boy, retire na loja)
-    - [ ] Resumo do carrinho (não editável aqui)
-    - [ ] Método de pagamento (opções: cartão, boleto, Pix - sem integração agora)
-    - [ ] Aceitar termos (checkbox)
-  - [ ] Validações em tempo real (Livewire)
-  - [ ] Botão "Finalizar Pedido"
-  - [ ] Toast de sucesso/erro
+- [x] **Página do carrinho** — `GET /carrinho` (commit `2fe74c1`)
+  - [x] Listar itens com imagem, nome, preço e quantidade
+  - [x] Componente `CartPage` (Livewire) com atualização e remoção
+  - [x] Subtotal calculado no servidor
+  - [x] Botão "Ir para Checkout"
+  - [x] Aviso de item indisponível bloqueando o checkout
 
-- [ ] **POST /pedido** (create order)
-  - [ ] Criar Order com items, endereço, pagamento
-  - [ ] Snapshot de preços (no order_items, salvar preço praticado)
-  - [ ] Diminuir estoque de produtos
-  - [ ] Limpar carrinho do usuário
-  - [ ] Gerar número de pedido único
-  - [ ] Email de confirmação
-  - [ ] Redirecionar para página de sucesso
+- [x] **Botão "Adicionar ao Carrinho"** na página de produto (commit `2fe74c1`)
 
-- [ ] **Página de Sucesso**
-  - [ ] Exibir número do pedido
-  - [ ] Email de confirmação
-  - [ ] Link para acompanhar pedido
-  - [ ] Opção de imprimir recibo
+- [x] **Checkout — Identificação e endereço** — `GET /finalizar-compra` (commit `7535d2e`)
+  - [x] Componente `BuyerForm` (Livewire) sem autenticação obrigatória
+  - [x] Campos: nome, e-mail, celular, CEP, logradouro, número, bairro, cidade, UF
+  - [x] Validação no servidor
+  - [x] Dados preservados na sessão
+  - [ ] Cálculo de frete (GC-02)
+  - [ ] Seleção de modalidade de entrega (GC-02)
+  - [ ] Revisão final e pagamento (GC-05)
+
+- [ ] **Criação de pedido** (GC-03)
+- [ ] **Integração de pagamento** (GC-05)
+- [ ] **Página de confirmação** (GC-06)
 
 #### Notas Técnicas
-- CartService injetado em controllers via dependency injection
-- AJAX via Livewire (não fetch manual)
-- Validação de estoque antes de criar order
-- Transação de banco no checkout (rollback se falhar)
-- Session ID do carrinho do visitante (antes de login)
+- Carrinho na sessão: sem tabela `carts` nem `cart_items`
+- Preço e estoque revalidados no servidor a cada leitura — nunca confiamos no browser
+- Autenticação **não exigida** em nenhuma etapa da compra
+- `user_id` em `orders` será nullable (visitantes não têm conta)
 
 #### Bloqueadores
-- ❌ Nenhum
+- Repositório local 4 commits atrás do remoto — requer `git pull` autorizado
 
 #### Dependências
-- ✅ Fase 1, 2, 3, 4
+- ✅ Fase 1, 2, 4
+- ⬜ Fase 3 **não é pré-requisito** — carrinho e checkout funcionam sem ela
 
 #### Próximo Passo
-→ **Fase 6** (Pedidos e Rastreamento)
+→ Trilha GC-01 a GC-06 (ver seção abaixo)
 
 ---
 
@@ -6520,6 +6523,178 @@ recursos permanecem planejados e dependem das etapas de acesso e estoque.
 
 #### Próximo Passo
 → **Pós-MVP** (Melhorias e integrações)
+
+---
+
+## 🛒 Trilha Comercial — Guest Checkout (GC-01 a GC-06)
+
+> Prioridade máxima. Esta trilha é o caminho direto para a primeira venda real.
+> Decisão completa em [docs/DECISAO_GUEST_CHECKOUT.md](./docs/DECISAO_GUEST_CHECKOUT.md).
+> Nenhuma entrega desta trilha exige a Fase 3 (área de cliente).
+
+---
+
+### GC-01 — Carrinho e Identificação do Comprador ⏳ Implementado (aguarda pull)
+
+**Status:** ⏳ Implementado no remoto — aguarda `git pull` autorizado  
+**Commits:** `feed8a9`, `1338f80`, `2fe74c1`, `7535d2e`
+
+#### Entregáveis
+
+- [x] `CartService` — carrinho de sessão com revalidação de preço e estoque
+- [x] Livewire: `AddToCartButton`, `CartCounter`, `CartPage`
+- [x] Rota `GET /carrinho`
+- [x] Livewire: `BuyerForm` — identificação e endereço sem autenticação
+- [x] `CheckoutSession` — dados do comprador na sessão
+- [x] Rota `GET /finalizar-compra`
+- [x] Testes: `CartServiceTest`, `CartComponentsTest`, `CartRevalidationTest`, `CheckoutBuyerTest` (922 linhas de testes)
+- [x] Seeder de desenvolvimento: `StorefrontDevelopmentSeeder`, `DevelopmentAdminSeeder`
+- [x] Documentação: `docs/DEV_ENV_04_AMBIENTE_DESENVOLVIMENTO.md`
+
+#### Critérios de aceite pendentes de validação local
+
+- [ ] `composer test` passa com todos os novos testes (1.000+ assertions esperadas)
+- [ ] Adicionar produto ao carrinho sem login → carrinho persiste na sessão
+- [ ] Remover produto → carrinho atualizado sem reload de página
+- [ ] Produto esgotado → botão desabilitado, aviso visível, checkout bloqueado
+- [ ] Formulário do comprador valida e rejeita dados inválidos
+- [ ] Recarregar a página do checkout mantém os dados preenchidos
+
+---
+
+### GC-02 — Cálculo de Frete e Seleção de Entrega 📋 Planejado
+
+**Status:** 📋 Planejado  
+**Depende de:** GC-01 concluído localmente; infraestrutura logística L01.1/L01.2 existente
+
+#### Entregáveis
+
+- [ ] Integração do CEP do checkout com o `ShippingService`
+- [ ] Cotação de frete via Frenet ou Melhor Envio (quando credenciais configuradas)
+- [ ] Fallback para frete fixo ou "a calcular" quando provedor indisponível
+- [ ] Seleção de modalidade de entrega com prazo e valor
+- [ ] Recálculo antes da confirmação do pedido
+- [ ] Exibição de prazo estimado de entrega
+- [ ] Registro da modalidade selecionada na sessão do checkout
+- [ ] Tratamento de produto sem perfil logístico configurado
+
+#### Critérios de aceite
+
+- [ ] Cotação de frete retorna valores reais do provedor (sandbox)
+- [ ] Indisponibilidade do provedor não impede a finalização do pedido
+- [ ] Prazo e valor corretos exibidos antes do pagamento
+- [ ] Frete zerado para produtos digitais / retirada na loja
+
+---
+
+### GC-03 — Registro do Pedido 📋 Planejado
+
+**Status:** 📋 Planejado  
+**Depende de:** GC-01, GC-02
+
+#### Entregáveis
+
+- [ ] Migration: `orders` (`user_id` nullable, `order_number` único, dados do comprador, endereço, frete, subtotal, total, status)
+- [ ] Migration: `order_items` (snapshot: `product_id`, `product_name`, `sku`, `unit_price`, `quantity`, `subtotal`)
+- [ ] Migration: `order_status_history` (timeline de status)
+- [ ] `Order` model com scopes de status e relacionamentos
+- [ ] `OrderItem` model — snapshot imutável de preços e nomes
+- [ ] `OrderService::create()` — transacional: valida estoque → reserva → cria pedido → baixa estoque → limpa carrinho
+- [ ] Número de pedido único e legível (ex: `UAU-2026-000001`)
+- [ ] Rota `POST /finalizar-compra` — criação do pedido
+- [ ] Redirecionamento para página de confirmação
+- [ ] Proteção contra submissão dupla (idempotência de sessão)
+
+#### Critérios de aceite
+
+- [ ] Pedido criado com `user_id = NULL` para visitante
+- [ ] Snapshot do preço preservado quando o produto muda de valor
+- [ ] Estoque decrementado atomicamente ao criar o pedido
+- [ ] Carrinho limpo após pedido criado com sucesso
+- [ ] Rollback completo se qualquer etapa falhar (produto sem estoque, DB error)
+- [ ] Dois visitantes não conseguem comprar a última unidade simultaneamente
+
+---
+
+### GC-04 — Reservas de Estoque e Concorrência 📋 Planejado
+
+**Status:** 📋 Planejado  
+**Depende de:** GC-03, `StockService` existente (E05)
+
+#### Entregáveis
+
+- [ ] Campo `quantity_reserved` já existe em `product_stocks` — integrar com `OrderService`
+- [ ] Reserva na criação do pedido (`pending`) — bloqueia o estoque
+- [ ] Confirmação do pagamento → baixa do físico e libera reserva
+- [ ] Cancelamento do pedido → libera reserva
+- [ ] Expiração automática de reservas sem pagamento (job agendado)
+- [ ] `lockForUpdate` em `product_stocks` durante a reserva
+- [ ] Idempotência: mesmo pedido não reserva duas vezes
+
+#### Critérios de aceite
+
+- [ ] Duas sessões simultâneas tentando comprar a última unidade → apenas uma tem sucesso
+- [ ] Pedido cancelado libera o estoque para nova venda
+- [ ] Reserva expirada após X horas libera automaticamente
+
+---
+
+### GC-05 — Pagamento (Pix via Mercado Pago) 📋 Planejado
+
+**Status:** 📋 Planejado  
+**Depende de:** GC-03
+
+#### Entregáveis
+
+- [ ] Integração com Mercado Pago SDK (PHP)
+- [ ] Criação de cobrança Pix associada ao pedido
+- [ ] Exibição do QR Code e copia-e-cola ao comprador
+- [ ] Polling de status (via AJAX) ou page refresh com timer
+- [ ] Webhook `POST /webhook/mercadopago` com validação de assinatura
+- [ ] Atualização de status do pedido ao receber confirmação
+- [ ] Idempotência: mesmo evento de pagamento não confirma duas vezes
+- [ ] Expiração de Pix (30 minutos)
+- [ ] Tratamento de falhas de comunicação com o provedor
+- [ ] `OrderPayment` model com `external_id`, `status`, `paid_at`
+- [ ] Logs auditáveis (sem expor dados sensíveis)
+- [ ] Credenciais em variáveis de ambiente (nunca no código)
+- [ ] Testes iniciais em sandbox antes de produção
+
+#### Critérios de aceite
+
+- [ ] QR Code gerado e exibido ao visitante após confirmação do pedido
+- [ ] Pagamento simulado em sandbox → pedido atualizado para `paid`
+- [ ] Webhook com assinatura inválida → rejeitado (HTTP 403)
+- [ ] Pagamento não confirmado após 30 min → pedido expira, estoque liberado
+- [ ] Nenhuma informação sensível de pagamento armazenada além do necessário
+
+---
+
+### GC-06 — Pós-Venda, E-mails e Acompanhamento 📋 Planejado
+
+**Status:** 📋 Planejado  
+**Depende de:** GC-03, GC-05
+
+#### Entregáveis
+
+- [ ] E-mail de pedido criado (número, itens, total, link de acompanhamento)
+- [ ] E-mail de pagamento confirmado
+- [ ] E-mail de pedido despachado (com código de rastreio)
+- [ ] Página pública de consulta de pedido: `GET /pedido/{token}` — dupla verificação (número + e-mail)
+- [ ] Token seguro de consulta (não expor apenas o número sequencial)
+- [ ] Timeline de status do pedido para o comprador
+- [ ] Admin: listagem de pedidos com filtros (status, data, número)
+- [ ] Admin: detalhe do pedido com itens, pagamento e histórico
+- [ ] Admin: atualização manual de status (processando → despachado → entregue)
+- [ ] Convite opcional de cadastro por e-mail após compra confirmada
+- [ ] Link seguro de criação de conta (token único, 72h de validade)
+
+#### Critérios de aceite
+
+- [ ] Visitante recebe e-mail de confirmação em até 5 minutos após o pedido
+- [ ] Consulta de pedido por número + e-mail retorna status sem expor dados de terceiros
+- [ ] Admin consegue registrar expedição com código de rastreio
+- [ ] Convite de cadastro funciona sem vínculo automático por e-mail coincidente
 
 ---
 
