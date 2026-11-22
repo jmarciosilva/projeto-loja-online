@@ -10,6 +10,8 @@ use App\Services\CartService;
 use App\Services\Checkout\CheckoutSession;
 use App\Services\StockService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -247,6 +249,155 @@ class CheckoutBuyerTest extends TestCase
         $this->assertSame('Seu carrinho mudou. Revise os itens antes de continuar.', session('cart_error'));
     }
 
+    // -------------------------------------------------------------------------
+    // CEP lookup
+    // -------------------------------------------------------------------------
+
+    public function test_cep_lookup_is_triggered_when_postal_code_updated_to_eight_digits(): void
+    {
+        $this->readyCart();
+        Http::preventStrayRequests();
+        Http::fake(['viacep.com.br/*' => Http::response($this->viaCepPayload())]);
+
+        Livewire::test(BuyerForm::class)
+            ->set('postalCode', '01310100')
+            ->assertSet('cepLookupStatus', 'found');
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_cep_lookup_accepts_formatted_cep_with_hyphen(): void
+    {
+        $this->readyCart();
+        Http::preventStrayRequests();
+        Http::fake(['viacep.com.br/*' => Http::response($this->viaCepPayload())]);
+
+        Livewire::test(BuyerForm::class)
+            ->set('postalCode', '01310-100')
+            ->assertSet('cepLookupStatus', 'found');
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_cep_lookup_is_not_triggered_with_fewer_than_eight_digits(): void
+    {
+        $this->readyCart();
+        Http::preventStrayRequests();
+        Http::fake();
+
+        Livewire::test(BuyerForm::class)
+            ->set('postalCode', '0131010')
+            ->assertSet('cepLookupStatus', 'idle');
+
+        Http::assertNothingSent();
+    }
+
+    public function test_cep_lookup_fills_address_fields_on_success(): void
+    {
+        $this->readyCart();
+        Http::preventStrayRequests();
+        Http::fake(['viacep.com.br/*' => Http::response($this->viaCepPayload())]);
+
+        Livewire::test(BuyerForm::class)
+            ->set('postalCode', '01310100')
+            ->assertSet('street', 'Avenida Paulista')
+            ->assertSet('district', 'Bela Vista')
+            ->assertSet('city', 'São Paulo')
+            ->assertSet('state', 'SP');
+    }
+
+    public function test_cep_lookup_does_not_overwrite_number_or_complement(): void
+    {
+        $this->readyCart();
+        Http::preventStrayRequests();
+        Http::fake(['viacep.com.br/*' => Http::response($this->viaCepPayload())]);
+
+        Livewire::test(BuyerForm::class)
+            ->set('number', '999')
+            ->set('complement', 'Sala 5')
+            ->set('postalCode', '01310100')
+            ->assertSet('number', '999')
+            ->assertSet('complement', 'Sala 5');
+    }
+
+    public function test_cep_lookup_shows_not_found_message(): void
+    {
+        $this->readyCart();
+        Http::preventStrayRequests();
+        Http::fake(['viacep.com.br/*' => Http::response(['erro' => true])]);
+
+        Livewire::test(BuyerForm::class)
+            ->set('postalCode', '99999999')
+            ->assertSet('cepLookupStatus', 'not_found')
+            ->assertSet('cepLookupMessage', 'CEP não encontrado. Preencha o endereço manualmente.');
+    }
+
+    public function test_cep_lookup_shows_error_message_when_both_apis_unavailable(): void
+    {
+        $this->readyCart();
+        Http::preventStrayRequests();
+        Http::fake([
+            'viacep.com.br/*' => Http::response(null, 503),
+            'brasilapi.com.br/*' => Http::response(null, 503),
+        ]);
+
+        Livewire::test(BuyerForm::class)
+            ->set('postalCode', '01310100')
+            ->assertSet('cepLookupStatus', 'error')
+            ->assertSet('cepLookupMessage', 'Não foi possível consultar o CEP agora. Preencha o endereço manualmente.');
+    }
+
+    public function test_cep_lookup_does_not_repeat_for_already_resolved_cep(): void
+    {
+        $this->readyCart();
+        Cache::flush();
+        Http::preventStrayRequests();
+        Http::fake(['viacep.com.br/*' => Http::sequence()
+            ->push($this->viaCepPayload())
+            ->push(['erro' => 'should_not_be_called']),
+        ]);
+
+        $component = Livewire::test(BuyerForm::class)
+            ->set('postalCode', '01310100')
+            ->assertSet('cepLookupStatus', 'found');
+
+        Http::assertSentCount(1);
+
+        // Blur the field again with the same value — must not call the API.
+        Cache::flush(); // bypass cache so only the deduplication guard fires
+        $component->set('postalCode', '01310100')
+            ->assertSet('cepLookupStatus', 'found');
+
+        Http::assertSentCount(1);
+    }
+
+    public function test_return_visit_does_not_re_trigger_cep_lookup(): void
+    {
+        $product = $this->publishedProduct(stock: 3);
+        app(CartService::class)->add($product->id);
+        Http::preventStrayRequests();
+        Http::fake(['viacep.com.br/*' => Http::response($this->viaCepPayload())]);
+
+        // First visit: fill and save buyer data.
+        Livewire::test(BuyerForm::class)
+            ->fill($this->validBuyer())
+            ->call('save');
+
+        // Return visit: component is hydrated from session; tabbing through CEP
+        // must not call the API because the CEP was already resolved.
+        Http::clearResolvedInstances();
+        Http::fake(); // reset sent-count to zero
+
+        Livewire::test(BuyerForm::class)
+            ->assertSet('resolvedPostalCode', '01310100')
+            ->set('postalCode', '01310100')
+            ->assertSet('cepLookupStatus', 'found');
+
+        Http::assertNothingSent();
+    }
+
+    // -------------------------------------------------------------------------
+
     private function readyCart(): void
     {
         $product = $this->publishedProduct(stock: 3);
@@ -280,6 +431,17 @@ class CheckoutBuyerTest extends TestCase
             'on_hand' => $stock->quantity_on_hand,
             'reserved' => $stock->quantity_reserved,
             'movements' => $product->stockMovements()->count(),
+        ];
+    }
+
+    private function viaCepPayload(): array
+    {
+        return [
+            'cep' => '01310-100',
+            'logradouro' => 'Avenida Paulista',
+            'bairro' => 'Bela Vista',
+            'localidade' => 'São Paulo',
+            'uf' => 'SP',
         ];
     }
 

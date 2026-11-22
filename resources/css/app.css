@@ -40,6 +40,17 @@
     color: #fff;
 }
 
+@media (hover: hover) and (pointer: fine) {
+    .theme-bg-primary:hover {
+        filter: brightness(1.15);
+        color: #fff;
+    }
+}
+
+.theme-bg-primary:focus-visible {
+    color: #fff;
+}
+
 .theme-text-accent {
     color: var(--color-accent);
 }
@@ -102,11 +113,11 @@
     color: var(--color-primary);
 }
 
-.storefront-shell main a:not([class*="text-red"]):not([class*="text-green"]):not([class*="text-amber"]):not([class*="text-blue"]) {
+.storefront-shell main a:not([class*="text-red"]):not([class*="text-green"]):not([class*="text-amber"]):not([class*="text-blue"]):not([class*="theme-bg-"]) {
     color: var(--color-primary);
 }
 
-.storefront-shell main a:not([class*="text-red"]):not([class*="text-green"]):not([class*="text-amber"]):not([class*="text-blue"]):hover {
+.storefront-shell main a:not([class*="text-red"]):not([class*="text-green"]):not([class*="text-amber"]):not([class*="text-blue"]):not([class*="theme-bg-"]):hover {
     color: var(--color-accent);
 }
 

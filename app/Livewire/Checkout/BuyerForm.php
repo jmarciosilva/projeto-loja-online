@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Checkout;
 
+use App\DTO\Address\PostalCodeLookupResult;
 use App\Enums\BrazilianState;
+use App\Enums\PostalCodeLookupStatus;
+use App\Services\Address\PostalCodeLookupService;
 use App\Services\CartService;
 use App\Services\Checkout\CheckoutSession;
 use Illuminate\Contracts\View\View;
@@ -41,6 +44,90 @@ class BuyerForm extends Component
 
     public bool $saved = false;
 
+    public string $cepLookupStatus = 'idle';
+
+    public string $cepLookupMessage = '';
+
+    public string $resolvedPostalCode = '';
+
+    public function updatedPostalCode(string $value): void
+    {
+        $clean = preg_replace('/\D/', '', $value) ?? '';
+
+        $this->cepLookupStatus = 'idle';
+        $this->cepLookupMessage = '';
+
+        if (strlen($clean) !== 8) {
+            return;
+        }
+
+        // Avoid re-querying when the user tabs away without changing the CEP.
+        if ($clean === $this->resolvedPostalCode) {
+            $this->cepLookupStatus = PostalCodeLookupStatus::Found->value;
+
+            return;
+        }
+
+        $this->lookupPostalCode();
+    }
+
+    public function lookupPostalCode(): void
+    {
+        $clean = preg_replace('/\D/', '', $this->postalCode) ?? '';
+
+        if (strlen($clean) !== 8) {
+            return;
+        }
+
+        $this->cepLookupStatus = PostalCodeLookupStatus::Loading->value;
+        $this->cepLookupMessage = '';
+
+        $result = app(PostalCodeLookupService::class)->lookup($clean);
+
+        $this->applyLookupResult($result);
+    }
+
+    private function applyLookupResult(PostalCodeLookupResult $result): void
+    {
+        match ($result->status) {
+            PostalCodeLookupStatus::Found => $this->applyFoundAddress($result),
+            PostalCodeLookupStatus::NotFound => $this->setCepLookup('not_found', 'CEP não encontrado. Preencha o endereço manualmente.'),
+            PostalCodeLookupStatus::InvalidFormat => $this->setCepLookup('invalid_format', ''),
+            PostalCodeLookupStatus::ApiError => $this->setCepLookup('error', 'Não foi possível consultar o CEP agora. Preencha o endereço manualmente.'),
+            PostalCodeLookupStatus::Idle, PostalCodeLookupStatus::Loading => null,
+        };
+    }
+
+    private function applyFoundAddress(PostalCodeLookupResult $result): void
+    {
+        // Always fill auto-populated fields; number/complement stay as typed.
+        if ($result->street !== '') {
+            $this->street = $result->street;
+        }
+        if ($result->district !== '') {
+            $this->district = $result->district;
+        }
+        if ($result->city !== '') {
+            $this->city = $result->city;
+        }
+        if ($result->state !== '') {
+            $this->state = $result->state;
+        }
+
+        $this->cepLookupStatus = PostalCodeLookupStatus::Found->value;
+        $this->cepLookupMessage = '';
+        $this->resolvedPostalCode = preg_replace('/\D/', '', $this->postalCode) ?? '';
+
+        // Signal the browser to focus the number field (only if empty).
+        $this->dispatch('cep-lookup-complete', success: true);
+    }
+
+    private function setCepLookup(string $status, string $message): void
+    {
+        $this->cepLookupStatus = $status;
+        $this->cepLookupMessage = $message;
+    }
+
     public function mount(CheckoutSession $session): void
     {
         $buyer = $session->buyer();
@@ -54,6 +141,10 @@ class BuyerForm extends Component
                 $this->{$field} = $value;
             }
         }
+
+        // Mark the previously saved CEP as resolved so a return visit does not
+        // re-trigger the lookup when the user just tabs through the field.
+        $this->resolvedPostalCode = preg_replace('/\D/', '', $buyer['postalCode'] ?? '') ?? '';
 
         $this->saved = true;
     }
