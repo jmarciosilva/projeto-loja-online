@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\ThemeSettingController;
 use App\Http\Controllers\Admin\VisualIdentitySettingController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PageController as PublicPageController;
 use App\Models\ShippingSettings;
 use App\Services\BannerService;
@@ -73,6 +74,11 @@ Route::get('/categorias/{slug}', [CatalogController::class, 'category'])->name('
  * é resolvido.
  */
 Route::get('/paginas/{slug}', [PublicPageController::class, 'show'])->name('pages.show');
+
+// Formulário de contato: no máximo 5 envios por IP a cada 10 minutos.
+Route::post('/contato/mensagem', [ContactController::class, 'store'])
+    ->middleware('throttle:5,10')
+    ->name('contact.store');
 
 Route::get('/admin', fn () => view('admin.index'))
     ->middleware('auth')

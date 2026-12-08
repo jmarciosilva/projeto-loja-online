@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\MailSettingsService;
 use App\Services\PageContentRenderer;
 use App\Services\PageService;
 use Illuminate\View\View;
@@ -19,15 +20,19 @@ use Illuminate\View\View;
  */
 class PageController extends Controller
 {
-    public function show(string $slug, PageService $pages, PageContentRenderer $renderer): View
+    public function show(string $slug, PageService $pages, PageContentRenderer $renderer, MailSettingsService $mail): View
     {
         $page = $pages->findPublishedBySlug($slug);
 
         abort_if($page === null, 404);
 
+        $showContactForm = $slug === ContactController::PAGE_SLUG;
+
         return view('pages.show', [
             'page' => $page,
             'content' => $renderer->render($page->content),
+            'showContactForm' => $showContactForm,
+            'contactAvailable' => $showContactForm && $mail->storeAddress() !== null,
         ]);
     }
 }

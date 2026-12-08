@@ -43,6 +43,18 @@ class MailSettingsService
     }
 
     /**
+     * Endereço da loja que recebe as mensagens do formulário de contato.
+     * Nulo quando a configuração de e-mail ainda não foi salva: nesse caso o
+     * formulário fica indisponível, em vez de enviar para um endereço padrão.
+     */
+    public function storeAddress(): ?string
+    {
+        $settings = $this->current();
+
+        return $this->isConfigured($settings) ? $settings->from_address : null;
+    }
+
+    /**
      * Salva a configuração. Senha em branco mantém a senha já guardada.
      *
      * @param  array<string, mixed>  $data
