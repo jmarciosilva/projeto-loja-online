@@ -189,11 +189,11 @@
     color: var(--color-primary);
 }
 
-.admin-shell main a:not([class*="text-red"]):not([class*="text-green"]):not([class*="text-amber"]):not([class*="text-blue"]) {
+.admin-shell main a:not([class*="text-red"]):not([class*="text-green"]):not([class*="text-amber"]):not([class*="text-blue"]):not([class*="bg-gray-900"]) {
     color: var(--color-primary);
 }
 
-.admin-shell main a:not([class*="text-red"]):not([class*="text-green"]):not([class*="text-amber"]):not([class*="text-blue"]):hover {
+.admin-shell main a:not([class*="text-red"]):not([class*="text-green"]):not([class*="text-amber"]):not([class*="text-blue"]):not([class*="bg-gray-900"]):hover {
     color: var(--color-accent);
 }
 
@@ -245,7 +245,7 @@
 .admin-sidebar nav a[aria-current="page"],
 .admin-shell main nav a[aria-current="page"] {
     background-color: var(--color-accent);
-    color: var(--color-primary);
+    color: #fff;
 }
 
 .admin-brand-mark {
@@ -275,7 +275,30 @@
 .admin-shell main nav[role="navigation"] span[aria-current="page"] {
     border-color: var(--color-accent);
     background-color: var(--color-accent);
-    color: var(--color-primary);
+    color: #fff;
+}
+
+/*
+ * Botões principais da administração (`bg-gray-900` sem estado selecionado):
+ * azul da marca com texto branco; no hover ou foco, laranja com texto branco.
+ * Itens selecionados têm `aria-current` e seguem a regra laranja acima.
+ */
+.admin-shell main :is(a, button).bg-gray-900:not([aria-current]) {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .admin-shell main :is(a, button).bg-gray-900:not([aria-current]):hover {
+        background-color: var(--color-accent);
+        color: #fff;
+        filter: none;
+    }
+}
+
+.admin-shell main :is(a, button).bg-gray-900:not([aria-current]):focus-visible {
+    background-color: var(--color-accent);
+    color: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
