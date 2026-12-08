@@ -9,6 +9,7 @@
             ['rota' => 'admin.settings.edit', 'padrao' => 'admin.settings.edit', 'rotulo' => 'Gerais'],
             ['rota' => 'admin.settings.theme.edit', 'padrao' => 'admin.settings.theme.*', 'rotulo' => 'Tema e cores'],
             ['rota' => 'admin.settings.identity.edit', 'padrao' => 'admin.settings.identity.*', 'rotulo' => 'Identidade visual'],
+            ['rota' => 'admin.settings.mail.edit', 'padrao' => 'admin.settings.mail.*', 'rotulo' => 'E-mail'],
         ];
     @endphp
 

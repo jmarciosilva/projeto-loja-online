@@ -7,10 +7,10 @@ use App\Models\Banner;
 use App\Models\Media;
 use App\Models\Product;
 use App\Services\CategoryService;
+use App\Services\MailSettingsService;
 use App\Services\MediaUsageRegistry;
 use App\Services\MenuService;
 use App\Services\Shipping\MultiVolumeShippingPackagePreparer;
-use App\Services\Shipping\SingleUnitShippingPackagePreparer;
 use App\Services\StorefrontBrandingService;
 use App\Services\ThemeService;
 use App\Services\VisualIdentityService;
@@ -41,6 +41,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // A configuração SMTP salva pela loja substitui o `.env` quando existe, e
+        // assim vale para todo envio. Se a tabela ainda não existe (antes do
+        // migrate), o `.env` continua valendo e a aplicação segue normalmente.
+        try {
+            $this->app->make(MailSettingsService::class)->applyToConfig();
+        } catch (\Throwable) {
+            // Sem configuração utilizável no banco: o `.env` é a fonte.
+        }
+
         $this->registerMediaConsumers();
 
         // As cores do tema e a identidade visual chegam ao layout público por um
