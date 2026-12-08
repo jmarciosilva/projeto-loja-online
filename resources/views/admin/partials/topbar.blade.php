@@ -5,8 +5,10 @@
             <h1 class="min-w-0 break-words text-sm font-semibold tracking-tight sm:text-base">
                 @yield('title', 'Painel da loja')
             </h1>
-            <a href="{{ route('home') }}" class="shrink-0 text-xs font-medium text-gray-600 hover:text-gray-950 sm:text-sm">
-                Ver loja
+            <a href="{{ route('home') }}" target="_blank" rel="noopener noreferrer"
+               class="shrink-0 text-xs font-medium text-gray-600 hover:text-gray-950 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:outline-none sm:text-sm">
+                Ver loja<span class="sr-only"> (abre em nova aba)</span>
+                <span aria-hidden="true">↗</span>
             </a>
         </div>
 
