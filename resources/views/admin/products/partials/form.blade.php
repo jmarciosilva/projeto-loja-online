@@ -286,7 +286,35 @@
             </label>
             <button id="upload-media-button" type="button" class="rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white">Enviar imagem</button>
             <p id="media-upload-error" class="hidden basis-full text-sm text-red-700" role="alert"></p>
+            <p class="basis-full text-xs text-gray-600">Você também pode colar um print com <kbd class="rounded border border-gray-300 px-1">Ctrl</kbd> + <kbd class="rounded border border-gray-300 px-1">V</kbd> enquanto esta janela estiver aberta. JPEG, PNG ou WebP, até 5 MB.</p>
         </div>
+
+        <section hidden tabindex="-1" data-crop-panel aria-labelledby="crop-title" class="space-y-4 rounded-lg border border-gray-200 p-4 focus:outline-none">
+            <h3 id="crop-title" class="text-sm font-semibold text-gray-900">Recortar imagem</h3>
+            <div class="flex flex-wrap items-end gap-4 text-sm">
+                <label class="flex flex-col gap-1">
+                    <span class="font-medium text-gray-900">Proporção</span>
+                    <select data-crop-aspect class="rounded-lg border border-gray-300 px-3 py-2">
+                        <option value="3:4" selected>3:4 (capa de livro)</option>
+                        <option value="1:1">1:1 (quadrada)</option>
+                        <option value="4:3">4:3 (paisagem)</option>
+                        <option value="original">Imagem inteira, sem recorte</option>
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-medium text-gray-900">Tamanho do recorte</span>
+                    <input type="range" min="40" max="100" value="90" data-crop-size class="w-48">
+                </label>
+            </div>
+            <div class="max-w-full overflow-auto">
+                <canvas data-crop-canvas class="block max-w-full cursor-move touch-none rounded-lg bg-gray-100" aria-label="Pré-visualização do recorte. Arraste a área para posicionar."></canvas>
+            </div>
+            <p data-crop-info role="status" class="text-sm text-gray-600"></p>
+            <div class="flex flex-wrap gap-3">
+                <button type="button" data-crop-confirm class="rounded-lg bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60">Recortar e enviar</button>
+                <button type="button" data-crop-cancel class="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-900 disabled:opacity-60">Cancelar</button>
+            </div>
+        </section>
         <div id="media-picker-list" class="grid max-h-[45vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3 lg:grid-cols-4">
             @forelse ($media as $image)
                 <button type="button" data-media-id="{{ $image->id }}" data-media-url="{{ app(\App\Services\MediaService::class)->url($image) }}" data-media-name="{{ $image->original_name }}" class="rounded-lg border border-gray-200 p-2 text-left hover:border-gray-500 focus:outline-2">
@@ -537,4 +565,48 @@
     updateEffectiveMargin();
     updatePromotionSuggestion();
 })();
+
+// Recorte e colagem de imagens na janela de mídia. Espera o DOM e o módulo do
+// Vite (que expõe window.MediaCrop) antes de ligar os controles.
+document.addEventListener('DOMContentLoaded', () => {
+    const picker = document.getElementById('media-picker');
+    const fileInput = document.getElementById('media-file');
+    const uploadButton = document.getElementById('upload-media-button');
+    const cropPanel = picker?.querySelector('[data-crop-panel]');
+
+    if (!picker || !fileInput || !uploadButton || !cropPanel || !window.MediaCrop) return;
+
+    const { createCropper, enablePasteImages, replaceInputFile } = window.MediaCrop;
+
+    const cropper = createCropper(cropPanel, {
+        onConfirm: (imageFile) => {
+            // Reaproveita o envio AJAX que já existe: o arquivo recortado vai para o
+            // campo e o botão "Enviar imagem" faz o restante.
+            replaceInputFile(fileInput, imageFile);
+            cropper.close();
+            uploadButton.click();
+        },
+        onCancel: () => {
+            fileInput.value = '';
+        },
+    });
+
+    fileInput.addEventListener('change', () => {
+        const imageFile = fileInput.files?.[0];
+
+        if (imageFile) {
+            cropper.openFile(imageFile);
+        } else {
+            cropper.close();
+        }
+    });
+
+    enablePasteImages((imageFile) => {
+        // Só age quando a janela de mídia está aberta; fora dela, colar não faz nada aqui.
+        if (!picker.open) return;
+
+        replaceInputFile(fileInput, imageFile);
+        cropper.openFile(imageFile);
+    });
+});
 </script>

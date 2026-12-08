@@ -169,4 +169,15 @@ class AdminMediaTest extends TestCase
             ->assertOk()->assertSee('Mídia')->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
             ->assertDontSee('<script>alert(1)</script>', false);
     }
+
+    public function test_media_page_exposes_paste_and_crop_controls(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/admin/midias')
+            ->assertOk()
+            ->assertSee('data-media-upload', false)
+            ->assertSee('data-crop-panel', false)
+            ->assertSee('Ctrl', false)
+            ->assertSee('3:4 (capa de livro)', false)
+            ->assertSee('Imagem inteira, sem recorte', false);
+    }
 }

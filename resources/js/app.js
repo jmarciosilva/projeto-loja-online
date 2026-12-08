@@ -1,5 +1,11 @@
 import './bootstrap';
 import { createBackToTop } from './storefront/back-to-top';
+import { createCropper, enablePasteImages, initMediaUpload, replaceInputFile } from './admin/media-upload';
+
+// Exposto para o script da janela de mídia no cadastro de produto, que não é módulo.
+window.MediaCrop = { createCropper, enablePasteImages, replaceInputFile };
+
+initMediaUpload();
 
 document.addEventListener('alpine:init', () => {
     Alpine.data('heroCarousel', (slideCount) => ({

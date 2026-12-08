@@ -479,6 +479,19 @@ class CatalogAdminTest extends TestCase
         $this->assertFalse($user->fresh()->canManageCatalog());
     }
 
+    public function test_product_form_offers_paste_and_crop_for_media_picker(): void
+    {
+        $admin = $this->catalogManager();
+        // O formulário de produto só é renderizado quando há ao menos uma categoria.
+        \App\Models\Category::factory()->create();
+
+        $this->actingAs($admin)->get('/admin/produtos/criar')
+            ->assertOk()
+            ->assertSee('data-crop-panel', false)
+            ->assertSee('window.MediaCrop', false)
+            ->assertSee('Imagem inteira, sem recorte', false);
+    }
+
     private function catalogManager(): User
     {
         $user = User::factory()->create();
