@@ -98,6 +98,29 @@
     color: var(--color-primary);
 }
 
+/*
+ * Botões de ação da vitrine: fundo na cor primária (azul da marca) com texto
+ * branco; ao passar o mouse ou focar, vão para a cor de destaque (laranja)
+ * mantendo o texto branco. O prefixo `theme-bg-` faz a regra global de links
+ * da vitrine ignorar estes elementos, então o texto não herda a cor do link.
+ */
+.theme-bg-action {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .theme-bg-action:hover {
+        background-color: var(--color-accent);
+        color: #fff;
+    }
+}
+
+.theme-bg-action:focus-visible {
+    background-color: var(--color-accent);
+    color: #fff;
+}
+
 .storefront-background {
     background-color: var(--color-storefront-background, #F5F7FA);
 }

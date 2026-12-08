@@ -4,5 +4,5 @@
     aria-label="Carrinho, {{ $count }} {{ $count === 1 ? 'item' : 'itens' }}"
 >
     <span>Carrinho</span>
-    <span aria-hidden="true" class="theme-bg-accent inline-flex min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white">{{ $count }}</span>
+    <span aria-hidden="true" class="theme-bg-action inline-flex min-w-6 items-center justify-center rounded-full px-1.5 text-xs font-bold text-white">{{ $count }}</span>
 </a>

@@ -54,7 +54,7 @@
                 <form method="GET" action="{{ route('catalog.index') }}" role="search" class="mx-auto flex min-w-0 w-full max-w-3xl">
                     <label for="store-search" class="sr-only">Buscar produtos</label>
                     <input id="store-search" name="q" type="search" value="{{ request('q') }}" placeholder="Buscar produtos, livros e categorias..." class="theme-focus min-h-12 min-w-0 flex-1 rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-5 text-sm focus:bg-white" maxlength="100">
-                    <button type="submit" aria-label="Buscar" class="theme-bg-accent theme-focus flex min-h-12 min-w-14 items-center justify-center rounded-r-xl px-4 font-semibold transition hover:brightness-95"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-4-4"/></svg></button>
+                    <button type="submit" aria-label="Buscar" class="theme-bg-action theme-focus flex min-h-12 min-w-14 items-center justify-center rounded-r-xl px-4 font-semibold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-4-4"/></svg></button>
                 </form>
 
                 @if ($showAdminLink)<a href="{{ auth()->check() ? route('admin') : route('login') }}" class="theme-focus whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">{{ auth()->check() ? 'Administração' : 'Acesso administrativo' }}</a>@endif
@@ -74,13 +74,13 @@
             <form method="GET" action="{{ route('catalog.index') }}" role="search" class="flex pb-3 lg:hidden">
                 <label for="store-search-mobile" class="sr-only">Buscar produtos</label>
                 <input id="store-search-mobile" name="q" type="search" value="{{ request('q') }}" placeholder="Buscar produtos, livros e categorias..." class="theme-focus min-h-11 min-w-0 flex-1 rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-4 text-sm" maxlength="100">
-                <button type="submit" aria-label="Buscar" class="theme-bg-accent theme-focus flex min-h-11 min-w-12 items-center justify-center rounded-r-xl px-3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-4-4"/></svg></button>
+                <button type="submit" aria-label="Buscar" class="theme-bg-action theme-focus flex min-h-11 min-w-12 items-center justify-center rounded-r-xl px-3"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-5 w-5"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-4-4"/></svg></button>
             </form>
 
             <div class="hidden min-w-0 items-center gap-3 border-t border-slate-100 py-2 lg:flex">
                 @if (($catalogCategories ?? collect())->isNotEmpty())
                     <details class="group relative shrink-0">
-                        <summary class="theme-bg-accent theme-focus flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-4 text-sm font-bold shadow-sm transition hover:brightness-95 [&::-webkit-details-marker]:hidden"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>Categorias <span aria-hidden="true" class="text-xs">▾</span></summary>
+                        <summary class="theme-bg-action theme-focus flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-4 text-sm font-bold shadow-sm [&::-webkit-details-marker]:hidden"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>Categorias <span aria-hidden="true" class="text-xs">▾</span></summary>
                         <ul class="absolute left-0 top-full z-40 mt-2 max-h-[70vh] min-w-64 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
                             @foreach ($catalogCategories as $category)
                                 <li class="py-1">
@@ -190,7 +190,7 @@
         </div>
     </footer>
     <div x-data="backToTop" x-cloak x-show="visible" x-transition.opacity class="fixed z-50" style="right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom));" :aria-hidden="(!visible).toString()">
-        <button type="button" @click="goToTop" aria-label="Voltar ao topo" title="Voltar ao topo" :tabindex="visible ? 0 : -1" class="theme-focus theme-bg-accent flex min-h-12 min-w-12 items-center justify-center rounded-full shadow-lg transition hover:brightness-95 motion-reduce:transition-none sm:min-h-14 sm:min-w-14">
+        <button type="button" @click="goToTop" aria-label="Voltar ao topo" title="Voltar ao topo" :tabindex="visible ? 0 : -1" class="theme-focus theme-bg-action flex min-h-12 min-w-12 items-center justify-center rounded-full shadow-lg motion-reduce:transition-none sm:min-h-14 sm:min-w-14">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-6 w-6"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m-7 7 7-7 7 7"/></svg>
         </button>
     </div>

@@ -7,7 +7,7 @@
             <p class="theme-text-accent text-xs font-extrabold uppercase tracking-[.18em]">{{ $storefrontBrand['name'] }}</p>
             <h1 id="storefront-hero-title" class="theme-text-primary mt-2 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">{{ $storefrontBrand['slogan'] }}</h1>
             <p class="mt-3 max-w-xl text-sm leading-6 text-slate-700 sm:text-base">Explore o catálogo da loja e veja as informações de cada produto.</p>
-            <a href="{{ route('catalog.index') }}" class="theme-bg-accent theme-focus mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl px-5 text-sm font-bold shadow-sm transition hover:brightness-95">Explorar produtos <span aria-hidden="true">→</span></a>
+            <a href="{{ route('catalog.index') }}" class="theme-bg-action theme-focus mt-5 inline-flex min-h-12 items-center gap-2 rounded-xl px-5 text-sm font-bold shadow-sm">Explorar produtos <span aria-hidden="true">→</span></a>
         </div>
     </section>
 @else
@@ -59,7 +59,7 @@
                                 <h2 class="theme-text-primary text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-5xl">{{ $storefrontBrand['slogan'] }}</h2>
                             @endif
                             <p class="mt-2 text-sm leading-6 text-slate-700 sm:mt-3 sm:text-base">Explore o catálogo da loja e veja as informações de cada produto.</p>
-                            <a href="{{ $banner->link_url ?? route('catalog.index') }}" class="theme-bg-accent theme-focus mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-bold shadow-sm transition hover:brightness-95 sm:mt-5">Explorar produtos <span aria-hidden="true">→</span></a>
+                            <a href="{{ $banner->link_url ?? route('catalog.index') }}" class="theme-bg-action theme-focus mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-5 text-sm font-bold shadow-sm sm:mt-5">Explorar produtos <span aria-hidden="true">→</span></a>
                         </div>
                     </div>
                 </div>
