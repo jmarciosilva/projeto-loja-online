@@ -57,6 +57,21 @@
                 </a>
             </li>
             <li>
+                <a href="{{ route('admin.contact-messages.index') }}"
+                   @if (request()->routeIs('admin.contact-messages.*')) aria-current="page" @endif
+                   @class([
+                       'flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 focus-visible:outline-none',
+                       'bg-gray-900 text-white' => request()->routeIs('admin.contact-messages.*'),
+                       'text-gray-700 hover:bg-gray-100' => ! request()->routeIs('admin.contact-messages.*'),
+                   ])>
+                    <span>Mensagens - Email</span>
+                    @php($naoLidas = \App\Models\ContactMessage::query()->whereNull('read_at')->count())
+                    @if ($naoLidas > 0)
+                        <span class="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{{ $naoLidas }}</span>
+                    @endif
+                </a>
+            </li>
+            <li>
                 <a href="{{ route('admin.banners.index') }}"
                    @if (request()->routeIs('admin.banners.*')) aria-current="page" @endif
                    @class([

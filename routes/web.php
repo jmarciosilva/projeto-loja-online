@@ -4,6 +4,7 @@ use App\Enums\BannerPosition;
 use App\Enums\ShippingProviderCode;
 use App\Http\Controllers\Admin\BannerController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Admin\MailSettingController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MenuController;
@@ -118,6 +119,13 @@ Route::middleware('auth')
             ->name('settings.edit');
         Route::put('configuracoes', [SiteSettingController::class, 'update'])
             ->name('settings.update');
+
+        Route::get('mensagens', [ContactMessageController::class, 'index'])
+            ->name('contact-messages.index');
+        Route::get('mensagens/{message}', [ContactMessageController::class, 'show'])
+            ->name('contact-messages.show');
+        Route::post('mensagens/{message}/resposta', [ContactMessageController::class, 'reply'])
+            ->name('contact-messages.reply');
 
         Route::get('configuracoes/email', [MailSettingController::class, 'edit'])
             ->name('settings.mail.edit');

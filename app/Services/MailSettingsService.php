@@ -43,15 +43,21 @@ class MailSettingsService
     }
 
     /**
-     * Endereço da loja que recebe as mensagens do formulário de contato.
-     * Nulo quando a configuração de e-mail ainda não foi salva: nesse caso o
-     * formulário fica indisponível, em vez de enviar para um endereço padrão.
+     * Caixa da loja: recebe as mensagens do formulário de contato e é de onde saem
+     * as respostas. É o usuário de login da conta SMTP, que é a caixa real. O
+     * remetente pode ser um alias (como `nao-responda@`), que encaminha para ela.
+     * Nulo quando a configuração ainda não foi salva: o formulário fica indisponível
+     * em vez de enviar para um endereço padrão.
      */
     public function storeAddress(): ?string
     {
         $settings = $this->current();
 
-        return $this->isConfigured($settings) ? $settings->from_address : null;
+        if (! $this->isConfigured($settings)) {
+            return null;
+        }
+
+        return filled($settings->username) ? $settings->username : $settings->from_address;
     }
 
     /**

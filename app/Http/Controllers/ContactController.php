@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ContactMessageRequest;
 use App\Mail\ContactConfirmationMail;
 use App\Mail\ContactMessageMail;
+use App\Services\ContactMessageService;
 use App\Services\MailSettingsService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
@@ -15,15 +16,16 @@ use Throwable;
  * Recebe a mensagem do formulário de contato e a envia à caixa da loja.
  *
  * A proteção contra abuso é em camadas: limite de envios por IP (rota), campo-isca
- * (honeypot) e validação dos tamanhos. Mensagens não são guardadas no banco; o
- * destino é o e-mail configurado em Configurações > E-mail.
+ * (honeypot) e validação dos tamanhos. Cada mensagem válida é registrada no admin
+ * (Mensagens de contato) e avisada por e-mail ao endereço configurado em
+ * Configurações > E-mail.
  */
 class ContactController extends Controller
 {
     /** Slug da página do CMS que exibe o formulário. */
     public const PAGE_SLUG = 'contato';
 
-    public function store(ContactMessageRequest $request, MailSettingsService $mail): RedirectResponse
+    public function store(ContactMessageRequest $request, MailSettingsService $mail, ContactMessageService $messages): RedirectResponse
     {
         $recipient = $mail->storeAddress();
 
@@ -41,6 +43,14 @@ class ContactController extends Controller
         $data = $request->validated();
         $subjectLine = filled($data['subject'] ?? null) ? $data['subject'] : 'Nova mensagem';
 
+        // Primeiro o registro: a mensagem fica no admin mesmo se o e-mail falhar.
+        $messages->record([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'subject' => $data['subject'] ?? null,
+            'message' => $data['message'],
+        ]);
+
         try {
             Mail::to($recipient)->send(new ContactMessageMail(
                 senderName: $data['name'],
@@ -50,14 +60,10 @@ class ContactController extends Controller
             ));
         } catch (Throwable $exception) {
             // Sem o conteúdo da mensagem nem a senha no log; só o tipo da falha.
-            Log::warning('Falha ao enviar mensagem do formulário de contato.', ['exception' => $exception::class]);
-
-            return back()
-                ->withInput($request->except('website'))
-                ->with('error', 'Não foi possível enviar sua mensagem agora. Tente novamente em alguns minutos.');
+            // A mensagem já está registrada no admin, então o visitante não perde nada.
+            Log::warning('Falha ao enviar aviso da mensagem de contato à loja.', ['exception' => $exception::class]);
         }
 
-        // A loja já recebeu a mensagem; falhar aqui não deve parecer um erro de envio.
         try {
             Mail::to($data['email'])->send(new ContactConfirmationMail(
                 senderName: $data['name'],
