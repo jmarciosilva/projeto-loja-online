@@ -121,6 +121,132 @@
     color: #fff;
 }
 
+/* Faixa de apresentação da página institucional: azul da marca com uma linha de destaque laranja no topo. */
+.about-hero {
+    background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-primary) 72%, #000));
+    box-shadow: inset 0 4px 0 var(--color-accent);
+}
+
+/*
+ * Texto das páginas institucionais (ajuda, garantias, privacidade etc.). O conteúdo vem
+ * do Markdown do CMS e ganha o mesmo visual das outras páginas institucionais.
+ */
+.institutional-prose {
+    color: #374151;
+    font-size: 1rem;
+    line-height: 1.75;
+}
+
+.institutional-prose > * + * {
+    margin-top: 1rem;
+}
+
+.institutional-prose h2 {
+    margin-top: 2.5rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--color-primary);
+}
+
+.institutional-prose h2:first-child {
+    margin-top: 0;
+}
+
+.institutional-prose h3 {
+    margin-top: 1.75rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.institutional-prose p strong,
+.institutional-prose li strong {
+    color: #111827;
+}
+
+.institutional-prose ul,
+.institutional-prose ol {
+    padding-left: 0;
+    list-style: none;
+}
+
+.institutional-prose ul > li {
+    position: relative;
+    padding-left: 1.25rem;
+}
+
+.institutional-prose ul > li + li {
+    margin-top: 0.5rem;
+}
+
+.institutional-prose ul > li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 9999px;
+    background-color: var(--color-accent);
+}
+
+.institutional-prose ol {
+    counter-reset: passo;
+}
+
+.institutional-prose ol > li {
+    position: relative;
+    padding-left: 2.25rem;
+    counter-increment: passo;
+}
+
+.institutional-prose ol > li + li {
+    margin-top: 0.75rem;
+}
+
+.institutional-prose ol > li::before {
+    content: counter(passo);
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    display: inline-flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--color-primary);
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.institutional-prose a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.institutional-prose a:hover {
+    color: var(--color-accent);
+}
+
+.institutional-prose blockquote {
+    border-left: 4px solid var(--color-accent);
+    border-radius: 0.75rem;
+    background-color: #f9fafb;
+    padding: 1rem 1.25rem;
+    color: #374151;
+}
+
+.institutional-prose hr {
+    margin: 2rem 0;
+    border: 0;
+    border-top: 1px solid #e5e7eb;
+}
+
 .storefront-background {
     background-color: var(--color-storefront-background, #F5F7FA);
 }

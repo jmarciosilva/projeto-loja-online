@@ -2,8 +2,8 @@
     Formulário de contato exibido abaixo da página "contato".
     Recebe: $contactAvailable (bool).
 --}}
-<section id="formulario-contato" aria-labelledby="formulario-contato-titulo" class="relative mt-12 border-t border-gray-200 pt-10">
-    <h2 id="formulario-contato-titulo" class="text-2xl font-semibold tracking-tight text-gray-900">Envie uma mensagem</h2>
+<section id="formulario-contato" aria-labelledby="formulario-contato-titulo" class="relative scroll-mt-24 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+    <h2 id="formulario-contato-titulo" class="text-2xl font-bold tracking-tight text-gray-900">Envie uma mensagem</h2>
     <p class="mt-2 text-sm text-gray-600">Responderemos no e-mail que você informar.</p>
 
     @if (session('status'))

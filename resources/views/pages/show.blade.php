@@ -13,9 +13,5 @@
 @section('content')
     <div class="rounded-lg border border-gray-200 bg-white p-8">
         @include('pages.partials.content')
-
-        @if ($showContactForm)
-            @include('pages.partials.contact-form', ['contactAvailable' => $contactAvailable])
-        @endif
     </div>
 @endsection
