@@ -30,10 +30,12 @@ pagamentos pertencem à operação comercial da própria loja.
 
 ## ✨ O que já roda hoje
 
-**Estado em 2026-11-02:** CMS, navegação pública, categorias, produtos e vitrine
-foram implementados. A experiência mobile foi validada manualmente pelo
-proprietário. O projeto continua em desenvolvimento e não foi validado para
-produção.
+**Estado em 2026-12-08:** CMS (incluindo menus), navegação pública, categorias,
+produtos, vitrine, carrinho de visitante, identificação do comprador com
+consulta automática de CEP e preparação logística multivolume estão
+implementados. A experiência mobile do catálogo foi validada manualmente pelo
+proprietário. Frete real, pedido, pagamento e pós-venda ainda não existem. O
+projeto continua em desenvolvimento e não foi validado para produção.
 
 ### ✅ Infraestrutura e funcionalidades disponíveis
 
@@ -43,7 +45,10 @@ produção.
 - **Vite 7.3.6 + TailwindCSS 4** compilando assets
 - MySQL 8.4 com migrations do CMS, catálogo, precificação e galeria
 - Cache e filas no Redis (`CACHE_STORE=redis`, database 1)
-- 866 testes aprovados; sete testes de concorrência aguardam execução em MySQL de testes
+- 1.039 testes passaram e 8 foram ignorados no último registro (GC-01.1); testes de concorrência exigem MySQL de testes isolado
+- Carrinho de visitante na sessão, com revalidação de preço e estoque a cada leitura (`/carrinho`)
+- Identificação do comprador sem cadastro (`/finalizar-compra`), com consulta automática de CEP (ViaCEP, fallback BrasilAPI) e máscaras de CEP e celular
+- Preparação logística multivolume para cotação (um pacote por unidade, até 50), sem chamada a provedor externo ainda
 - Laravel Pint e build Vite aprovados
 - Catálogo de categorias e produtos, SKU automático, custo, margem e promoções programadas
 - Editor de descrição sanitizado e compatibilidade com descrições Markdown existentes
@@ -67,11 +72,15 @@ Detalhes da validação em [`docker/VERIFICACAO.md`](./docker/VERIFICACAO.md).
 
 ### ⏳ Ainda pendente
 
-Carrinho, checkout, integração de pagamentos, pedidos, acompanhamento de pedidos,
-controle de estoque e API mobile ainda não foram implementados. Também permanecem
-pendentes a autorização granular por papéis e a validação de implantação em
-produção. O painel de conteúdo e catálogo já existe; a Fase 3 continua responsável
-por papéis, permissões granulares e administração de usuários.
+Ainda não implementados: cotação real de frete (GC-02-C, Frenet) e seleção de
+entrega na interface (GC-02-F), registro de pedidos, reservas de estoque para
+venda, pagamento (Pix via Mercado Pago), acompanhamento de pedidos e API mobile.
+Também permanecem pendentes a autorização granular por papéis (Fase 3) e a
+validação de implantação em produção. O estoque administrativo (E05) está
+implementado localmente e aguarda revisão.
+
+Prazo: a primeira venda estimada para 2026-12-13 está em risco e precisa ser
+replanejada. Detalhes em [ROADMAP.md](./ROADMAP.md).
 
 A Stack Técnica abaixo mistura o que já está instalado com o que é alvo do
 projeto. Para o estado real por fase, veja o [ROADMAP.md](./ROADMAP.md).
@@ -346,7 +355,7 @@ docker compose exec app vendor/bin/pint
 | 2 — CMS e Admin | ⏳ Em desenvolvimento | Configurações, páginas, banners e menus; F2.6 concluída |
 | 3 — Autenticação & Roles | ⏳ Planejado | Roles, permissions, CRUD usuários |
 | 4 — Produtos e Categorias | ⏳ Parcialmente implementada | E02–E02.3: catálogo, precificação, promoções, editor, galeria e responsividade; ver pendências no ROADMAP |
-| 5 — Carrinho e Checkout | ⏳ Planejado | Fluxo completo de compra |
+| 5 — Carrinho e Checkout | 🔄 Em andamento | Carrinho e identificação do comprador concluídos (GC-01); frete, pedido e pagamento pendentes (GC-02 a GC-05) |
 | 6 — Pedidos e Rastreamento | ⏳ Planejado | Gestão de pedidos e status |
 | 7 — API Mobile (Sanctum) | ⏳ Planejado | Endpoints REST autenticados |
 | 8 — Testes e Qualidade | ⏳ Planejado | PHPUnit, cobertura 70%+ |

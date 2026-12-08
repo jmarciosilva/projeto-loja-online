@@ -25,7 +25,7 @@
     - F2.6-A — Domínio, persistência, hierarquia e Service Layer: ✅ concluída em 2026-09-07
     - F2.6-B — Administração, CRUD e ordenação: ✅ concluída em 2026-09-08
     - F2.6-C — Consulta pública, integração e hardening: ✅ concluída em 2026-11-02
-  - A F2.6 foi concluída; a Fase 2 segue ⏳ em desenvolvimento.
+  - A F2.6 foi concluída; a Fase 2 segue ⏳ em desenvolvimento, aguardando a revisão de encerramento formal.
 - **Catálogo E02–E02.3:** implementação entregue em 2026-11-02 como parte
   parcial da Fase 4. Inclui categorias, produtos, precificação, promoções,
   editor rico sanitizado, galeria de até seis imagens e responsividade.
@@ -36,16 +36,19 @@
   O teste de saída concorrente depende de MySQL de testes isolado e permanece
   pendente nesta validação. Não há pedidos, reservas de estoque para venda ou
   pagamentos nesta etapa.
-- **GC-01 — Carrinho de compras (Guest Checkout):** implementado em 2026-11-03
-  (commit `2fe74c1`). Carrinho de visitante na sessão sem autenticação. Inclui
-  `CartService`, componentes Livewire (`AddToCartButton`, `CartCounter`,
-  `CartPage`), página `/carrinho` e suíte de testes (612 linhas). Revalidação
-  de preço e estoque no servidor a cada leitura. Aguardando `git pull` para
-  aplicar localmente.
-- **GC-01 parcial — Checkout: identificação e endereço:** implementado em
-  2026-11-03 (commit `7535d2e`). `BuyerForm` (Livewire), `CheckoutSession`,
-  `CheckoutController`, rota `/finalizar-compra` e suíte de testes (299
-  linhas). Sem pedido, frete ou pagamento nesta etapa. Aguardando `git pull`.
+- **GC-01 — Carrinho e identificação do comprador (Guest Checkout): ✅ implementado
+  e sincronizado com `origin/main`** (commits `feed8a9`, `1338f80`, `2fe74c1`,
+  `7535d2e`, `497a9ce`). Inclui carrinho de visitante na sessão (`CartService`,
+  componentes Livewire, `/carrinho`), checkout de identificação e endereço
+  (`BuyerForm`, `CheckoutSession`, `/finalizar-compra`), consulta automática de
+  CEP com ViaCEP e fallback BrasilAPI (GC-01.1) e máscaras de CEP e celular.
+  Sem pedido, frete ou pagamento nesta etapa. A validação manual dos critérios
+  de aceite da GC-01 ainda não foi registrada.
+- **GC-02 — Frete e entrega: 🔄 em andamento.** GC-02-B concluída (preparação
+  multivolume: um pacote por unidade, até 50 volumes; ver
+  [LOGISTICA_L01.3.md](./docs/LOGISTICA_L01.3.md)). Pendentes: GC-02-C
+  (`FrenetAdapter`, depende de credenciais sandbox) e GC-02-F (`ShippingStep`,
+  seleção na interface).
 - **Decisão comercial — Guest Checkout:** A UAU NetShopping **não exigirá
   cadastro ou login para comprar**. Ver
   [DECISAO_GUEST_CHECKOUT.md](./docs/DECISAO_GUEST_CHECKOUT.md). Essa decisão
@@ -55,14 +58,18 @@
 - **Logística L01.1:** configurações administrativas de Frenet e Melhor Envio
   concluídas; não há adaptadores nem conexão validada.
 - **Logística L01.2:** perfis logísticos e preparação local de cotação
-  implementados; migration pendente de aplicação. A política atual só prepara
-  uma unidade de um produto físico com embalagem explicitamente medida. Não há
-  chamadas externas nem cotação real. Ver
-  [LOGISTICA_L01.2.md](./docs/LOGISTICA_L01.2.md).
+  implementados. A política inicial (uma unidade) foi substituída pela L01.3.
+  Não há chamadas externas nem cotação real. Ver
+  [LOGISTICA_L01.2.md](./docs/LOGISTICA_L01.2.md). A migration precisa ser
+  aplicada explicitamente em cada ambiente.
+- **Logística L01.3:** preparação multivolume em uso
+  (`MultiVolumeShippingPackagePreparer`). Ver
+  [LOGISTICA_L01.3.md](./docs/LOGISTICA_L01.3.md).
 - **Fase 1:** ✅ Concluída em 2026-09-04
 - **Data de Início:** 2026-09-04
-- **Data Estimada de MVP Comercial (primeira venda):** 2026-12-13 (estimativa
-  baseada em GC-01 a GC-05 completos, ~3 semanas a partir de 2026-11-22)
+- **Data Estimada de MVP Comercial (primeira venda):** ⚠️ **em risco — a replanejar.**
+  A estimativa anterior (2026-12-13) assumia GC-01 a GC-05 concluídas. Em
+  2026-12-08, GC-02-C a GC-02-F, GC-03, GC-04, GC-05 e GC-06 continuam pendentes.
 - **Data Estimada de v1.0 Production:** a definir após MVP comercial validado
 - **Progresso Geral:** percentual não recalculado; prioridade é a trilha GC.
 
@@ -228,10 +235,9 @@ aparece dividida porque suas três partes têm dependências distintas.
 > **Ponto atual da fila:** a F2.3-C está concluída e, com ela, a **F2.3 está
 > encerrada** — assim como F2.4 e F2.7. A **F2.5 — Banners** foi concluída em
 > 2026-09-07, com as três subfases internas encerradas: F2.5-A e F2.5-B em
-> 2026-09-06, F2.5-C em 2026-09-07. A **F2.6 — Menus** está ⏳ em
-> desenvolvimento, com a F2.6-A concluída em 2026-09-07 e a F2.6-B em
-> 2026-09-08; a próxima etapa operacional é a **F2.6-C — Consulta pública,
-> integração e hardening**.
+> 2026-09-06, F2.5-C em 2026-09-07. A **F2.6 — Menus** teve as três subfases
+> concluídas (A em 2026-09-07, B em 2026-09-08, C em 2026-11-02). A fila da
+> Fase 2 está completa; falta apenas o encerramento formal da fase.
 
 Duas decisões arquiteturais explicam essa ordem, e ambas evitam duplicar o
 mesmo mecanismo:
@@ -480,8 +486,7 @@ que não a antecipa na fila) e a **F2.3-C depende da F2.3-A + F2.7 completa**
 
 > A dependência técnica da F2.3-C na F2.7 foi satisfeita e **a F2.3-C já foi
 > concluída**, encerrando a F2.3. A F2.5 também dependia da F2.7 completa e foi
-> concluída em 2026-09-07. A **F2.6** está ⏳ em desenvolvimento, com a
-> F2.6-A e a F2.6-B concluídas; a próxima etapa operacional é a **F2.6-C**.
+> concluída em 2026-09-07. A **F2.6** foi concluída em 2026-11-02 (A, B e C).
 
 A ordem de execução detalhada segue:
 
@@ -6534,10 +6539,10 @@ recursos permanecem planejados e dependem das etapas de acesso e estoque.
 
 ---
 
-### GC-01 — Carrinho e Identificação do Comprador ⏳ Implementado (aguarda pull)
+### GC-01 — Carrinho e Identificação do Comprador ✅ Implementado
 
-**Status:** ⏳ Implementado no remoto — aguarda `git pull` autorizado  
-**Commits:** `feed8a9`, `1338f80`, `2fe74c1`, `7535d2e`
+**Status:** ✅ Implementado e sincronizado com `origin/main` (sem pendência de `git pull`)  
+**Commits:** `feed8a9`, `1338f80`, `2fe74c1`, `7535d2e`, `497a9ce` (GC-01.1: CEP e máscaras)
 
 #### Entregáveis
 
@@ -6553,7 +6558,7 @@ recursos permanecem planejados e dependem das etapas de acesso e estoque.
 
 #### Critérios de aceite pendentes de validação local
 
-- [ ] `composer test` passa com todos os novos testes (1.000+ assertions esperadas)
+- [x] `composer test` passa com todos os novos testes — 1.039 passaram, 8 ignorados, segundo [GC-01.1.md](./docs/GC-01.1.md) (registro do autor, não reexecutado na revisão de 2026-12-08)
 - [ ] Adicionar produto ao carrinho sem login → carrinho persiste na sessão
 - [ ] Remover produto → carrinho atualizado sem reload de página
 - [ ] Produto esgotado → botão desabilitado, aviso visível, checkout bloqueado
@@ -6562,13 +6567,16 @@ recursos permanecem planejados e dependem das etapas de acesso e estoque.
 
 ---
 
-### GC-02 — Cálculo de Frete e Seleção de Entrega 📋 Planejado
+### GC-02 — Cálculo de Frete e Seleção de Entrega 🔄 Em andamento
 
-**Status:** 📋 Planejado  
-**Depende de:** GC-01 concluído localmente; infraestrutura logística L01.1/L01.2 existente
+**Status:** 🔄 Em andamento — GC-02-B concluída; GC-02-C e GC-02-F pendentes  
+**Depende de:** GC-01 (concluída); infraestrutura logística L01.1 a L01.3 (concluída)
 
 #### Entregáveis
 
+- [x] GC-02-B — preparação multivolume (um pacote por unidade, até 50; `docs/LOGISTICA_L01.3.md`)
+- [ ] GC-02-C — `FrenetAdapter` (cotação real; requer credenciais sandbox)
+- [ ] GC-02-F — `ShippingStep` (seleção de modalidade na interface)
 - [ ] Integração do CEP do checkout com o `ShippingService`
 - [ ] Cotação de frete via Frenet ou Melhor Envio (quando credenciais configuradas)
 - [ ] Fallback para frete fixo ou "a calcular" quando provedor indisponível
@@ -6836,10 +6844,12 @@ Atualizado toda segunda-feira com progresso real.
 - ✅ **F2.5 — Banners:** concluída em 2026-09-07, com F2.5-A e F2.5-B em
   2026-09-06 e F2.5-C em 2026-09-07. A F2.6 vem depois dela. Nenhum bloqueador
   conhecido.
-- ⏳ **F2.6 — Menus:** em desenvolvimento. Contrato arquitetural fechado em
-  2026-09-07, **F2.6-A concluída** na mesma data e **F2.6-B concluída** em
-  2026-09-08, com as dependências F2.2 e F2.4 satisfeitas. A próxima etapa é a
-  F2.6-C. Nenhum bloqueador conhecido.
+- ✅ **F2.6 — Menus:** concluída em 2026-11-02 (F2.6-A em 2026-09-07, F2.6-B
+  em 2026-09-08, F2.6-C em 2026-11-02). Nenhum bloqueador conhecido.
+- ⚠️ **Prazo do MVP comercial:** a data de 2026-12-13 está em risco (ver Status
+  Geral). Não há bloqueador técnico, mas faltam GC-02-C a GC-06.
+- ⚠️ **Credenciais sandbox da Frenet** (e, depois, do Mercado Pago): necessárias
+  para GC-02-C e GC-05. Dependem de ação do proprietário.
 
 ---
 
@@ -7191,7 +7201,17 @@ Atualizado toda segunda-feira com progresso real.
   Pint e `git diff --check` verdes. **Sem consulta pública, sem integração no
   header, sem cache e sem alteração do `layouts.app`** — a F2.6-C segue
   📋 planejada, a F2.6 permanece ⏳ em desenvolvimento e a Fase 2 também.
-- *Próxima revisão: 2026-09-11*
+- **2026-12-08:** **Revisão de status e sincronização documental.** Confirmado
+  que `main` local e `origin/main` estão em `497a9ce`, sem alterações pendentes.
+  Corrigido o estado da trilha de guest checkout: GC-01 concluída (carrinho,
+  identificação, CEP automático e máscaras, commits até `497a9ce`), sem
+  pendência de `git pull`; GC-02-B concluída (preparação multivolume, commit
+  `5edd461`); GC-02-C (`FrenetAdapter`) e GC-02-F (`ShippingStep`) pendentes.
+  F2.6 — Menus marcada como concluída (A, B e C), conforme o próprio registro
+  de 2026-11-02. A data estimada do MVP comercial (2026-12-13) foi marcada como
+  em risco e precisa ser replanejada. Registro do autor em `GC-01.1.md`: 1.039
+  testes passaram; esta revisão não reexecutou a suíte.
+- *Próxima revisão: 2026-12-15*
 
 ---
 
@@ -7203,10 +7223,10 @@ R: Aproximadamente 30 dias (4 semanas) até Fase 8 concluída.
 **P: Posso usar em produção agora?**  
 R: Não. O ambiente de desenvolvimento já roda a aplicação e as fundações do
 CMS (F2.1) e do painel administrativo (F2.2) estão concluídas, mas a Fase 2
-segue em desenvolvimento. A **F2.6 — Menus** está ⏳ em desenvolvimento, com a
-F2.6-A e a F2.6-B concluídas; a próxima etapa operacional é a **F2.6-C —
-Consulta pública, integração e hardening**. As funcionalidades de e-commerce e a
-preparação para produção continuam previstas para as próximas fases.
+segue em desenvolvimento até o encerramento formal, já que a **F2.6 — Menus**
+foi concluída em 2026-11-02. O carrinho e a identificação do comprador (GC-01)
+já existem, mas o fluxo de compra ainda não gera pedidos nem recebe pagamento.
+A preparação para produção continua prevista para as próximas fases.
 
 **P: Preciso implementar tudo?**  
 R: Não. Priorize as fases 1-6 para MVP. Fases 7-9 são para release.
@@ -7216,6 +7236,6 @@ R: Veja [CONTRIBUTING.md](./CONTRIBUTING.md)
 
 ---
 
-**Última atualização:** 2026-09-07
+**Última atualização:** 2026-12-08
 
-**Próxima revisão:** 2026-09-11
+**Próxima revisão:** 2026-12-15
